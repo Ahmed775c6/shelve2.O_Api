@@ -6,16 +6,29 @@ the Go API module root when present. See `.env.example`.
 
 The backend is organized by runtime and responsibility:
 
-- `cmd/shelve`: process startup, environment configuration, and HTTP server
-  lifecycle.
-- `internal/api`: HTTP routes, auth, records, sync, uploads, AI, PostgreSQL
-  migrations, and shared HTTP helpers.
+- `cmd/shelve`: process startup and HTTP server lifecycle.
+- `internal/config`: environment loading and configuration validation.
+- `internal/controllers`: API endpoint logic, grouped by feature.
+- `internal/routes`: HTTP mux construction.
+- `internal/handlers`: shared request parsing and method handling.
+- `internal/errors`: consistent JSON error responses.
+- `internal/models`: shared request and token-claim models.
+- `internal/database`: PostgreSQL pool setup.
+- `internal/database/migrations`: database schema initialization.
 - `internal/mailer`: SMTP transport and delivery.
+- `internal/api`: embedded static admin dashboard assets.
+- `scripts`: build helpers.
 
 ```sh
 go test ./...
 go build ./...
 go run ./cmd/shelve
+```
+
+Build the static dashboard and embed it in the Go binary with:
+
+```sh
+sh scripts/build.sh
 ```
 
 PostgreSQL uses `POSTGRES_URL`

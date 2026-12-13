@@ -23,6 +23,10 @@ pnpm build
 
 The build writes to `out/`, which is embedded into the Go API. Rebuild it after changing the dashboard so the API serves the updated assets.
 
+The App Router defines the overview at `/usage` and each admin section under its own route, such as `/usage/analytics` and `/usage/users`. Shared dashboard UI lives in `components/admin`, while API helpers and types live in `lib`.
+
+The Go entry point is in `cmd/shelve`. Backend configuration, controllers, routes, shared handlers, models, errors, database setup/migrations, and mail delivery are separated under `internal/`; `internal/api` contains the embedded dashboard assets.
+
 ## Dashboard capabilities
 
 - System health, database size, request and user trends, platform and response-status charts.

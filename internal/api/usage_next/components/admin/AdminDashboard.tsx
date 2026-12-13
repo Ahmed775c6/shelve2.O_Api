@@ -2,6 +2,8 @@
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { LogOut, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertsMenu } from "@/components/admin/alerts-menu";
 import { OverviewPage } from "@/components/admin/pages/overview-page";
 import { RequestsPage } from "@/components/admin/pages/requests-page";
@@ -22,12 +24,12 @@ const pages = [
   ["notifications", "Notifications", "◉"], ["notes", "Private notes", "▤"], ["profile", "Admin profile", "◎"],
 ] as const;
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ page }: { page: PageKey }) {
+  const router = useRouter();
   const [token, setToken] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("");
-  const [page, setPage] = useState<PageKey>("overview");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [errors, setErrors] = useState<ErrorItem[]>([]);
@@ -123,13 +125,13 @@ export default function AdminDashboard() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="/usage"><span className="brand-mark">s</span><span>Shelve<small>CONTROL CENTER</small></span></a>
+      <Link className="brand" href="/"><span className="brand-mark">s</span><span>Shelve<small>CONTROL CENTER</small></span></Link>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{pages.filter(([key]) => key !== "profile" || role === "admin").map(([key, label, icon]) => <button key={key} className={page === key ? "active" : ""} onClick={() => setPage(key)}><span className="nav-icon">{icon}</span>{label}{key === "insights" && dashboard?.counts.unresolvedErrors ? <i>{dashboard.counts.unresolvedErrors}</i> : null}</button>)}</nav>
+      <nav>{pages.filter(([key]) => key !== "profile" || role === "admin").map(([key, label, icon]) => <Link key={key} className={page === key ? "active" : ""} href={key === "overview" ? "/" : `/${key}`}><span className="nav-icon">{icon}</span>{label}{key === "insights" && dashboard?.counts.unresolvedErrors ? <i>{dashboard.counts.unresolvedErrors}</i> : null}</Link>)}</nav>
       <div className="sidebar-bottom"><span className="avatar">{username.slice(0, 1).toUpperCase()}</span><div className="account-copy"><strong>{username}</strong><small>{role || "Admin"}</small></div><button className="icon-button" title="Sign out" onClick={logout}><LogOut size={16} /></button></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><p className="eyebrow">SHELVE / {pages.find(([key]) => key === page)?.[1].toUpperCase()}</p><h1>{pages.find(([key]) => key === page)?.[1]}</h1></div><div className="top-actions"><span className="live-dot">System live</span><AlertsMenu token={token} onNavigate={setPage} /><ModeToggle /><button className="button subtle" disabled={busy} onClick={() => void refresh()}><RefreshCw size={14} className={busy ? "spin-icon" : ""} /><span>Refresh</span></button></div></header>
+      <header className="topbar"><div><p className="eyebrow">SHELVE / {pages.find(([key]) => key === page)?.[1].toUpperCase()}</p><h1>{pages.find(([key]) => key === page)?.[1]}</h1></div><div className="top-actions"><span className="live-dot">System live</span><AlertsMenu token={token} onNavigate={() => router.push("/insights")} /><ModeToggle /><button className="button subtle" disabled={busy} onClick={() => void refresh()}><RefreshCw size={14} className={busy ? "spin-icon" : ""} /><span>Refresh</span></button></div></header>
       {notice && <div className={`notice ${notice.includes("up to date") ? "success" : "error"}`} role="status">{notice}<button onClick={() => setNotice("")}>×</button></div>}
       {page === "overview" && <OverviewPage dashboard={dashboard} />}
       {page === "analytics" && <AnalyticsPage analytics={usageAnalytics} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} />}

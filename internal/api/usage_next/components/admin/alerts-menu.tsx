@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, CircleAlert, Lightbulb, ServerCrash } from "lucide-react";
 import { api, date } from "@/lib/admin-api";
-import type { AdminAlert, PageKey } from "@/lib/admin-types";
+import type { AdminAlert } from "@/lib/admin-types";
 
-export function AlertsMenu({ token, onNavigate }: { token: string; onNavigate: (page: PageKey) => void }) {
+export function AlertsMenu({ token, onNavigate }: { token: string; onNavigate: () => void }) {
   const [alerts, setAlerts] = useState<AdminAlert[]>([]);
   const [loadError, setLoadError] = useState("");
   const [newCount, setNewCount] = useState(0);
@@ -44,7 +44,7 @@ export function AlertsMenu({ token, onNavigate }: { token: string; onNavigate: (
     <div className="alerts-popover">
       <div className="alerts-heading"><span><strong>Admin alerts</strong><small>New errors, insights and server failures</small></span><i className={alerts.length ? "alerts-live" : ""} /></div>
       {loadError && <p className="alerts-error">{loadError}</p>}
-      <div className="alerts-list">{alerts.slice(0, 12).map((item) => <button key={`${item.category}-${item.id}`} onClick={() => onNavigate("insights")}>
+      <div className="alerts-list">{alerts.slice(0, 12).map((item) => <button key={`${item.category}-${item.id}`} onClick={onNavigate}>
         <i className={`alert-icon ${item.category}`}>{iconFor(item.category)}</i><span><strong>{item.title}</strong><small>{item.details} · {date(item.createdAt)}</small></span>
       </button>)}
       {!alerts.length && !loadError && <p className="alerts-empty">You’re all caught up.</p>}</div>
